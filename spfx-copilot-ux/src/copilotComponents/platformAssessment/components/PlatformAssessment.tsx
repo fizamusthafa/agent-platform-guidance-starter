@@ -48,7 +48,7 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
   const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
   const [error, setError] = React.useState('');
-  const { onUpdateContext } = props;
+  const { onExpand, onUpdateContext } = props;
   const complete = isComplete(answers);
   const recommendation = complete ? assess(answers) : undefined;
   const remaining = questionKeys.filter((key) => !answers[key]).length;
@@ -84,8 +84,8 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
         <Subtitle2 as="h2">Who will use the agent, and where?</Subtitle2>
         <Caption1 className={styles.muted}>Answer four questions to get a starting point from Microsoft&apos;s agent platform guidance.</Caption1>
       </div>
-      {props.onExpand && !props.fullscreen && <Button appearance="subtle" icon={<ArrowExpand20Regular />} aria-label="Expand" title="Expand"
-        onClick={() => { void run(props.onExpand as () => Promise<void>); }} />}
+      {onExpand && !props.fullscreen && <Button appearance="subtle" icon={<ArrowExpand20Regular />} aria-label="Open full screen" title="Open full screen"
+        onClick={() => run(onExpand)} />}
     </div>
 
     <div className={styles.grid}>
@@ -94,7 +94,7 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
         return <Field key={key} label={questions[key].prompt}>
           <Dropdown className={styles.dropdown} placeholder="Choose an answer" value={value ? optionLabel(key, value) : ''}
             selectedOptions={value ? [value] : []} onOptionSelect={(_, data) => choose(key, data.optionValue)}>
-            {Object.entries(questions[key].options).map(([option, text]) => <Option key={option} value={option}>{text}</Option>)}
+            {Object.keys(questions[key].options).map((option) => <Option key={option} value={option}>{optionLabel(key, option)}</Option>)}
           </Dropdown>
         </Field>;
       })}
@@ -115,7 +115,9 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
     <div className={styles.footer}>
       <div className={styles.actions}>
         <Button appearance="primary" icon={<ChatSparkle20Regular />} disabled={!recommendation || busy}
-          onClick={() => { if (recommendation && complete) void run(() => props.onFollowUp(policyPrompt(answers, recommendation)), () => setSent(true)); }}>
+          onClick={() => recommendation && complete
+            ? run(() => props.onFollowUp(policyPrompt(answers, recommendation)), () => setSent(true))
+            : undefined}>
           Check company policy in Copilot
         </Button>
         <Button appearance="subtle" icon={<ArrowReset20Regular />} disabled={busy || !questionKeys.some((key) => answers[key])}
@@ -123,7 +125,7 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
           Start over
         </Button>
       </div>
-      <Link onClick={() => { void run(() => props.onOpenLink(WIZARD)); }}>
+      <Link onClick={() => run(() => props.onOpenLink(WIZARD))}>
         Microsoft guidance <Open16Regular style={{ verticalAlign: 'text-bottom' }} />
       </Link>
     </div>

@@ -39,3 +39,8 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm run package:plugin -- --sharepoint-origin https://contoso.sharepoint.com --no-validate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spfx-solution
+          path: spfx-copilot-ux/sharepoint/solution/agent-platform-guide-spfx.sppkg
+          if-no-files-found: error
