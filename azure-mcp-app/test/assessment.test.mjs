@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { assess, policyPrompt } from '../src/guidance.mjs';
+import { assess, cardUpdate, policyPrompt } from '../src/guidance.mjs';
 import { createHttpServer, TOOL_NAME, WIDGET_URI } from '../src/server.mjs';
 
 const defaultAnswers = { audience: 'team', channel: 'm365', direction: 'employee', job: 'general' };
@@ -32,6 +32,13 @@ test('policy handoff carries the choices and baseline and asks for cited rules',
   assert.match(prompt, /Public guidance baseline: Microsoft 365 Copilot Chat with plugins/);
   assert.match(prompt, /cite the policy ID, section, and owner/);
   assert.match(prompt, /If no approved company policy is available, say so/);
+});
+
+test('leaving full screen reports only the answers the user changed in the card', () => {
+  const answers = { ...defaultAnswers, job: 'crossApp' };
+  assert.equal(cardUpdate(answers, assess(answers), defaultAnswers),
+    'In the assessment card I changed "What does it need to do?" to "Carry out complex work across apps under employee direction". It now recommends Microsoft Copilot Cowork.');
+  assert.equal(cardUpdate(defaultAnswers, assess(defaultAnswers), defaultAnswers), '');
 });
 
 test('MCP client can discover, open, prefill, and read the same widget as the preview', { timeout: 10000 }, async (t) => {
@@ -65,6 +72,8 @@ test('MCP client can discover, open, prefill, and read the same widget as the pr
   assert.equal(invalid.isError, true);
 
   const { contents: [resource] } = await client.readResource({ uri: WIDGET_URI });
+  const { contents: [alias] } = await client.readResource({ uri: 'ui://agent-guidance/assessment-v1.html' });
+  assert.equal(alias.text, resource.text);
   assert.equal(resource.mimeType, 'text/html;profile=mcp-app');
   assert.match(resource.text, /Who will use the agent, and where\?/);
   assert.match(resource.text, /<script type="module">/);

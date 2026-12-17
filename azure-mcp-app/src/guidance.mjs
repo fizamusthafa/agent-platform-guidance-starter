@@ -91,6 +91,15 @@ export function assess(answers) {
   return result;
 }
 
+// Copilot does not pass a widget's model context to the model, so the card reports user changes as a chat message.
+export function cardUpdate(answers, recommendation, before = {}) {
+  const changed = Object.entries(questions)
+    .filter(([key]) => answers[key] !== before[key])
+    .map(([key, { prompt, options }]) => `"${prompt}" to "${options[answers[key]]}"`);
+  if (!changed.length) return '';
+  return `In the assessment card I changed ${changed.join(', ')}. It now recommends ${recommendation.title}.`;
+}
+
 export function policyPrompt(answers, recommendation) {
   const selections = Object.entries(questions).map(([key, { prompt, options }]) => `${prompt} ${options[answers[key]]}`);
   return [

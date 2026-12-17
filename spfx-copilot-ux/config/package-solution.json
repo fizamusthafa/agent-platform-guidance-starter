@@ -3,7 +3,7 @@
   "solution": {
     "name": "agent-platform-guide-spfx",
     "id": "2c787ec0-66d7-49b3-a6e7-9daa42e18962",
-    "version": "1.0.0.0",
+    "version": "1.1.0.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "developer": {
@@ -25,7 +25,7 @@
         "title": "Agent platform guide",
         "description": "Activates the agent platform assessment Copilot component.",
         "id": "42a2be3b-4e47-42ab-be0b-49fc7641c11d",
-        "version": "1.0.0.0"
+        "version": "1.1.0.0"
       }
     ]
   },

@@ -92,6 +92,16 @@ To check that added policies reach Copilot, both packages were built with an ext
 
 Two packaging details matter for skills. Skill folders are listed as `skills/<name>` without a leading `./`; with `./`, Copilot didn't load them. The SPFx declarative agent also lists the skills in its own `agent_skills` (declarative agent manifest v1.9), because plugin-level `agentSkills` aren't available inside an agent.
 
+### Full screen
+
+Both versions can work in full screen. The Azure card shows a maximize button in its header only when the host reports `fullscreen` in `availableDisplayModes`. The SPFx component uses its **Open full screen** button, and you close it with Copilot's own control. In full screen, the questions sit on the left and the recommendation stays pinned on the right.
+
+The card keeps Copilot's model context up to date while you work. Copilot doesn't currently pass that context to the model, so when you leave full screen the card also posts a short chat message that lists only the answers you changed and the new recommendation. If nothing changed, it posts nothing. In the test below, switching "What does it need to do?" to cross-app work changed the result to Microsoft Copilot Cowork, and Copilot answered the posted change with an updated assessment.
+
+[Full-screen side panel](docs/screenshots/azure-copilot-fullscreen.png) · [Change posted after closing](docs/screenshots/azure-copilot-fullscreen-sync.png)
+
+![Azure assessment in Copilot's full-screen panel, recommending Microsoft Copilot Cowork](docs/screenshots/azure-copilot-fullscreen.png)
+
 ## Change the assessment
 
 Edit [`azure-mcp-app/src/guidance.mjs`](azure-mcp-app/src/guidance.mjs) and [`spfx-copilot-ux/src/model/guidance.ts`](spfx-copilot-ux/src/model/guidance.ts) together. The SPFx test checks that the public baseline and policy prompt stay identical for all supported answers.

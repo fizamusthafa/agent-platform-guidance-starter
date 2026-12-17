@@ -5,7 +5,7 @@ import {
 } from '@fluentui/react-components';
 import { ArrowExpand20Regular, ArrowReset20Regular, ChatSparkle20Regular, Open16Regular } from '@fluentui/react-icons';
 import {
-  WIZARD, assess, isComplete, modelContext, optionLabel, policyPrompt, questionKeys, questions, sanitize,
+  WIZARD, assess, cardUpdate, isComplete, modelContext, optionLabel, policyPrompt, questionKeys, questions, sanitize,
   type AssessmentProperties, type QuestionKey
 } from '../../../model/guidance';
 import type { IPlatformAssessmentProps } from './IPlatformAssessmentProps';
@@ -24,6 +24,11 @@ const useStyles = makeStyles({
     '@media (max-width: 560px)': { gridTemplateColumns: 'minmax(0, 1fr)' }
   },
   dropdown: { minWidth: 0, width: '100%' },
+  workspace: {
+    display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: tokens.spacingHorizontalXXL, alignItems: 'start',
+    '@media (max-width: 760px)': { gridTemplateColumns: 'minmax(0, 1fr)' }
+  },
+  stack: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: tokens.spacingVerticalM },
   result: {
     display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS,
     padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`, borderRadius: tokens.borderRadiusMedium,
@@ -48,10 +53,26 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
   const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
   const [error, setError] = React.useState('');
-  const { onExpand, onUpdateContext } = props;
+  const { onExpand, onUpdateContext, onFollowUp, fullscreen } = props;
   const complete = isComplete(answers);
   const recommendation = complete ? assess(answers) : undefined;
   const remaining = questionKeys.filter((key) => !answers[key]).length;
+  // What the conversation last saw, so leaving full screen reports only the user's own changes.
+  const agentAnswers = React.useRef<AssessmentProperties>(answers);
+  const wasFullscreen = React.useRef(fullscreen);
+  const latest = React.useRef(answers);
+  latest.current = answers;
+
+  React.useEffect(() => {
+    if (wasFullscreen.current && !fullscreen) {
+      const text = cardUpdate(latest.current, agentAnswers.current);
+      if (text) {
+        agentAnswers.current = latest.current;
+        onFollowUp(text).catch((reason) => setError(`Copilot was not told about your changes: ${message(reason)}`));
+      }
+    }
+    wasFullscreen.current = fullscreen;
+  }, [fullscreen, onFollowUp]);
 
   React.useEffect(() => {
     let active = true;
@@ -84,11 +105,12 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
         <Subtitle2 as="h2">Who will use the agent, and where?</Subtitle2>
         <Caption1 className={styles.muted}>Answer four questions to get a starting point from Microsoft&apos;s agent platform guidance.</Caption1>
       </div>
-      {onExpand && !props.fullscreen && <Button appearance="subtle" icon={<ArrowExpand20Regular />} aria-label="Open full screen" title="Open full screen"
+      {onExpand && !fullscreen && <Button appearance="subtle" icon={<ArrowExpand20Regular />} aria-label="Open full screen" title="Open full screen"
         onClick={() => run(onExpand)} />}
     </div>
 
-    <div className={styles.grid}>
+    <div className={fullscreen ? styles.workspace : undefined}>
+    <div className={fullscreen ? styles.stack : styles.grid}>
       {questionKeys.map((key) => {
         const value = answers[key] as string | undefined;
         return <Field key={key} label={questions[key].prompt}>
@@ -108,6 +130,7 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
     </section> : <div className={styles.pending}>
       <Caption1 className={styles.muted}>{remaining} {remaining === 1 ? 'question' : 'questions'} left. The recommendation appears when every question has an answer.</Caption1>
     </div>}
+    </div>
 
     {error && <MessageBar intent="error"><MessageBarBody>{error}</MessageBarBody></MessageBar>}
     {sent && <MessageBar intent="success"><MessageBarBody>Sent to Copilot. The policy review continues in the conversation.</MessageBarBody></MessageBar>}
@@ -116,7 +139,7 @@ function Assessment(props: IPlatformAssessmentProps): React.ReactElement {
       <div className={styles.actions}>
         <Button appearance="primary" icon={<ChatSparkle20Regular />} disabled={!recommendation || busy}
           onClick={() => recommendation && complete
-            ? run(() => props.onFollowUp(policyPrompt(answers, recommendation)), () => setSent(true))
+            ? run(() => onFollowUp(policyPrompt(answers, recommendation)), () => { agentAnswers.current = answers; setSent(true); })
             : undefined}>
           Check company policy in Copilot
         </Button>

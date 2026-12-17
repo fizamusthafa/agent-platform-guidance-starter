@@ -52,13 +52,27 @@
     #status:empty { margin: 0; }
     footer { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin-top: 1rem; }
     a { color: var(--link); }
+    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    #expand { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0; border-color: transparent; background: transparent; }
+    #expand svg { width: 20px; height: 20px; fill: currentColor; }
+    :root[data-mode="fullscreen"] main { max-width: 1100px; padding: 24px 32px; }
+    @media (min-width: 760px) {
+      :root[data-mode="fullscreen"] .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+      :root[data-mode="fullscreen"] #result { position: sticky; top: 16px; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <p class="eyebrow">Agent platform assessment</p>
-    <h1>Who will use the agent, and where?</h1>
+    <header>
+      <div>
+        <p class="eyebrow">Agent platform assessment</p>
+        <h1>Who will use the agent, and where?</h1>
+      </div>
+      <button type="button" id="expand" aria-label="Full screen" title="Full screen" hidden></button>
+    </header>
     <p>Get a starting recommendation, then check it against your company policies in Copilot.</p>
+    <div class="workspace">
     <form id="assessment">
       <div id="fields" class="fields"></div>
       <div class="actions">
@@ -81,6 +95,7 @@
       </label>
       <p id="status" role="status"></p>
     </section>
+    </div>
     <footer>
       <a id="source" href="https://learn.microsoft.com/en-us/agents/agentic-choice/" target="_blank" rel="noopener noreferrer">Microsoft Learn guidance</a>
       <a id="wizard" href="https://microsoft.github.io/m365-copilot-studio-what-to-build-where/" target="_blank" rel="noopener noreferrer">Original Microsoft wizard</a>

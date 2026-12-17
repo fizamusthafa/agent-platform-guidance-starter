@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { z } from 'zod';
 import * as azure from '../../azure-mcp-app/src/guidance.mjs';
-import { assess, isComplete, modelContext, policyPrompt, propertiesSchema, questionKeys, questions, sanitize } from '../src/model/guidance.ts';
+import { assess, cardUpdate, isComplete, modelContext, policyPrompt, propertiesSchema, questionKeys, questions, sanitize } from '../src/model/guidance.ts';
 
 const defaults = { audience: 'team', channel: 'm365', direction: 'employee', job: 'general' };
 
@@ -11,6 +11,14 @@ function* combinations(keys = questionKeys, current = {}) {
   const [key, ...rest] = keys;
   for (const option of Object.keys(questions[key].options)) yield* combinations(rest, { ...current, [key]: option });
 }
+
+test('leaving full screen sends the same change report as the Azure card, and nothing when unchanged or incomplete', () => {
+  for (const answers of combinations()) {
+    assert.equal(cardUpdate(answers, defaults), azure.cardUpdate(answers, azure.assess(answers), defaults), JSON.stringify(answers));
+  }
+  assert.equal(cardUpdate(defaults, defaults), '');
+  assert.equal(cardUpdate({ ...defaults, job: undefined }, {}), '');
+});
 
 test('the SPFx and Azure versions give the same recommendation and policy prompt for every answer', () => {
   assert.deepEqual(questions, azure.questions);

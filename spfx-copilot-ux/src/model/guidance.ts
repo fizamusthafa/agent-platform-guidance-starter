@@ -148,6 +148,15 @@ export function policyPrompt(answers: Answers, recommendation: Recommendation): 
   ].join('\n');
 }
 
+// Copilot does not pass the component's model context to the model, so leaving full screen reports user changes as a chat message.
+export function cardUpdate(answers: AssessmentProperties, before: AssessmentProperties): string {
+  if (!isComplete(answers)) return '';
+  const changed = questionKeys.filter((key) => answers[key] !== before[key])
+    .map((key) => `"${questions[key].prompt}" to "${optionLabel(key, answers[key] as string)}"`);
+  if (!changed.length) return '';
+  return `In the assessment card I changed ${changed.join(', ')}. It now recommends ${assess(answers).title}.`;
+}
+
 // What Copilot knows about the card's current state without the user sending a message.
 export function modelContext(answers: AssessmentProperties): string {
   if (!isComplete(answers)) {

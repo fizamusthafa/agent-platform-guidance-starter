@@ -7,7 +7,9 @@ import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@model
 import { z } from 'zod';
 import { assess, questions } from './guidance.mjs';
 
-export const WIDGET_URI = 'ui://agent-guidance/assessment-v1.html';
+export const WIDGET_URI = 'ui://agent-guidance/assessment-v2.html';
+// Copilot caches widgets by URI; keep older URIs serving the current widget.
+const WIDGET_ALIASES = ['ui://agent-guidance/assessment-v1.html'];
 export const TOOL_NAME = 'show_platform_assessment';
 const ui = { resourceUri: WIDGET_URI, visibility: ['model'] };
 const inputSchema = z.strictObject(Object.fromEntries(
@@ -35,9 +37,11 @@ function createMcpServer(html) {
     };
   });
 
-  registerAppResource(server, 'Agent platform assessment', WIDGET_URI, {}, async () => ({
-    contents: [{ uri: WIDGET_URI, mimeType: RESOURCE_MIME_TYPE, text: html }],
-  }));
+  for (const uri of [WIDGET_URI, ...WIDGET_ALIASES]) {
+    registerAppResource(server, uri === WIDGET_URI ? 'Agent platform assessment' : `Agent platform assessment (${uri})`, uri, {}, async () => ({
+      contents: [{ uri, mimeType: RESOURCE_MIME_TYPE, text: html }],
+    }));
+  }
   return server;
 }
 
