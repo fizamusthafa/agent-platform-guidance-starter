@@ -16,7 +16,7 @@ Both use the same policy skills and give the same baseline for the same answers.
 ## Add your own policies
 
 1. Replace the fictional example in the [policy register](skills/company-policy/references/policy-register.md) with approved rules. Include each rule's scope, ID, section, effective date, owner, and source.
-2. To add a separate area, create `skills/<your-policy-name>/SKILL.md` and put longer policies in `references/`. Set `name` to the folder name and `description` to when Copilot should use it. Both ZIP builders discover new skill folders automatically. Use `--skills-dir` to package a directory outside the clone if you don't want to check in internal policies.
+2. To add a separate area, create `skills/<your-policy-name>/SKILL.md` and put longer policies in `references/`. Set `name` to the folder name and `description` to when Copilot should use it. Both ZIP builders discover new skill folders automatically. Use `--skills-dir` to package a directory outside the clone if you don't want to check in internal policies. The SPFx agent can reference up to eight skills.
 3. Bump the version in the chosen app manifest, keep the same app GUID, rebuild the ZIP, and publish the update. A policy-only change doesn't require rebuilding the UI or redeploying its host.
 
 Only package content that everyone assigned the plugin may access. Use permissioned links for more restricted sources. The widget passes fixed assessment choices and the public baseline back to Copilot. Copilot applies the policy skills there; neither UI host needs access to the policy files.
@@ -82,7 +82,15 @@ The Azure plugin was tested in Microsoft 365 Copilot Chat in Edge. The assessmen
 
 ![Azure-hosted assessment returning a Copilot Studio recommendation inside Microsoft 365 Copilot](docs/screenshots/azure-copilot-recommendation.png)
 
-For SPFx, SharePoint confirmed the solution deployment, Agents Toolkit validated the package, and **Try in chat** opened the included agent. The assessment request reached Copilot's first-use connector permission prompt. The SPFx component and its policy handoff were not tested past that prompt.
+The SPFx plugin was tested the same way. After the first-use connector prompt, the SPFx component rendered inside the agent, prefilled answers from the request, returned a recommendation, and sent the policy follow-up.
+
+![SPFx Copilot UX component with a recommendation inside the Agent Platform Guide agent](docs/screenshots/spfx-copilot-assessment.png)
+
+To check that added policies reach Copilot, both packages were built with an extra fictional rule, `DEMO-07 §3` (customer-facing agents need a privacy review). The SPFx agent cited it in the policy review, and plain Copilot Chat cited it from the Azure plugin's skill. Both installs were then rebuilt without the test rule.
+
+[SPFx policy review](docs/screenshots/spfx-copilot-policy-review.png) · [Azure plugin policy skill](docs/screenshots/azure-copilot-policy-skill.png)
+
+Two packaging details matter for skills. Skill folders are listed as `skills/<name>` without a leading `./`; with `./`, Copilot didn't load them. The SPFx declarative agent also lists the skills in its own `agent_skills` (declarative agent manifest v1.9), because plugin-level `agentSkills` aren't available inside an agent.
 
 ## Change the assessment
 

@@ -40,6 +40,11 @@ manifest.agentConnectors = [{
 
 const agent = await load('copilot/declarativeAgent.json');
 agent.instructions = await readFile('copilot/instruction.txt', 'utf8');
+// Plugin-level agentSkills don't reach the declarative agent; it needs its own agent_skills (DA manifest v1.9, max 8).
+if (folders.length > 8) throw new Error('A declarative agent can reference at most 8 skills.');
+agent.$schema = 'https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.9/schema.json';
+agent.version = 'v1.9';
+agent.agent_skills = folders.map((folder) => ({ folder }));
 const plugin = await load('copilot/ai-plugin.json');
 plugin.functions = [];
 plugin.runtimes = [{ type: 'RemoteMCPServer', auth: { type: 'None' }, spec: { url: endpoint }, run_for_functions: ['*'] }];

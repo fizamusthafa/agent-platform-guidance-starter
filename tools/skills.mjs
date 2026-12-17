@@ -77,7 +77,7 @@ export async function collectSkills(skillsDir = defaultSkillsDir) {
     if (name !== skill.name || typeof description !== 'string' || !description.trim() || description.length > 1024) {
       throw new Error(`${zipPath}/SKILL.md needs frontmatter with a matching name and a description (1-1024 characters).`);
     }
-    folders.push(`./${zipPath}`);
+    folders.push(zipPath);
   }
   if (!folders.length) throw new Error('Add at least one skill folder in skills/.');
   return { entries, folders };

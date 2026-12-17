@@ -29,7 +29,7 @@ test('the plugin ZIP registers a new company policy skill and includes its refer
   assert.equal(manifest.agentConnectors[0].toolSource.remoteMcpServer.mcpServerUrl, endpoint);
   assert.deepEqual(manifest.validDomains, ['guidance.example.org']);
   assert.deepEqual(manifest.agentSkills.map(({ folder }) => folder).sort(), [
-    './skills/company-policy', './skills/data-policy', './skills/platform-assessment',
+    'skills/company-policy', 'skills/data-policy', 'skills/platform-assessment',
   ]);
   assert.equal(Buffer.from(entries['skills/data-policy/references/policy.md']).toString(), 'TEST-42: check data residency.');
   for (const [file, size] of [['color.png', 192], ['outline.png', 32]]) {

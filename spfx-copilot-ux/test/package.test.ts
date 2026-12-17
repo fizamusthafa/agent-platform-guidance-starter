@@ -27,7 +27,9 @@ test('the SPFx plugin ZIP wires the SharePoint MCP endpoint, the declarative age
 
   assert.equal(manifest.manifestVersion, 'devPreview');
   assert.deepEqual(manifest.agentConnectors[0].toolSource.remoteMcpServer, { mcpServerUrl: endpoint, authorization: { type: 'None' } });
-  assert.deepEqual(manifest.agentSkills.map(({ folder }) => folder), ['./skills/company-policy', './skills/data-policy', './skills/platform-assessment']);
+  const folders = ['skills/company-policy', 'skills/data-policy', 'skills/platform-assessment'];
+  assert.deepEqual(manifest.agentSkills.map(({ folder }) => folder), folders);
+  assert.deepEqual(json('declarativeAgent.json').agent_skills.map(({ folder }: { folder: string }) => folder), folders);
   assert.equal(manifest.copilotAgents.declarativeAgents[0].file, 'declarativeAgent.json');
   assert.match(json('declarativeAgent.json').instructions, /company-policy skill/);
   const plugin = json('ai-plugin.json');
