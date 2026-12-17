@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-component-manifest.schema.json",
+  "id": "e286cf27-b3ff-4ea3-87d7-c898291ebb7f",
+  "alias": "PlatformAssessmentCopilotComponent",
+  "componentType": "CopilotComponent",
+  "copilotType": "Ux",
+  "version": "*",
+  "manifestVersion": 2,
+
+  "capabilities": {
+    "availableDisplayModes": ["inline", "fullscreen"]
+  },
+
+  "tools": [
+    {
+      "name": "show_platform_assessment",
+      "description": {
+        "default": "Open the interactive agent platform assessment: who will use the agent, where, who directs the work and what it needs to do. Pass only answers the user already gave, as enum values. Never pass names, project details, policy text or links. The card shows a public guidance baseline and can hand off to the company-policy skill. Call this tool alone."
+      },
+      "propertiesSchema": {
+        "id": "$../../../lib/copilotComponents/platformAssessment/PlatformAssessmentCopilotComponentProperties.js:default;"
+      }
+    }
+  ]
+}

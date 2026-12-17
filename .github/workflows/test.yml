@@ -8,13 +8,34 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  azure:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: azure-mcp-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: azure-mcp-app/package-lock.json
       - run: npm ci
       - run: npm test
+  spfx:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: spfx-copilot-ux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: spfx-copilot-ux/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run package:plugin -- --sharepoint-origin https://contoso.sharepoint.com --no-validate

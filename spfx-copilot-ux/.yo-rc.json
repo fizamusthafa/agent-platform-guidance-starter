@@ -1,0 +1,22 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "agent-platform-guide-spfx",
+    "environment": "spo",
+    "packageManager": "npm",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "copilotComponent",
+    "template": "react",
+    "componentName": "PlatformAssessment",
+    "componentDescription": "Guided agent platform assessment for Microsoft 365 Copilot",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.23.5",
+    "sdksVersions": {},
+    "version": "1.24.1",
+    "libraryName": "agent-platform-guide-spfx",
+    "libraryId": "2c787ec0-66d7-49b3-a6e7-9daa42e18962",
+    "solutionShortDescription": "Agent platform guide"
+  }
+}

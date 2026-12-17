@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "platform-assessment-copilot-component": {
+      "components": [
+        {
+          "entrypoint": "./lib/copilotComponents/platformAssessment/PlatformAssessmentCopilotComponent.js",
+          "manifest": "./src/copilotComponents/platformAssessment/PlatformAssessmentCopilotComponent.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {}
+}

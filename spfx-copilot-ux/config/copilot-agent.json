@@ -1,0 +1,10 @@
+{
+  "$schema": "../node_modules/@microsoft/spfx-heft-plugins/lib-commonjs/plugins/copilotAgentPlugin/copilot-agent.schema.json",
+  "agents": [
+    {
+      "name": { "default": "Agent Platform Guide" },
+      "description": { "default": "Choose an agent platform and review it against company policy." },
+      "components": ["e286cf27-b3ff-4ea3-87d7-c898291ebb7f"]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "namespace": "platformAssessment",
+  "name_for_human": "Agent platform assessment",
+  "description_for_human": "Guided assessment of where to build an agent in Microsoft 365.",
+  "description_for_model": "Opens the agent platform assessment card. Pass only answers the user has already given, as enum values. Call this UI tool alone."
+}

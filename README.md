@@ -1,58 +1,87 @@
 # Agent platform guidance starter
 
-Help colleagues choose where to build an agent, then check that choice against your company's rules. This is a standalone Microsoft 365 plugin. It combines an Azure-hosted MCP App with editable Agent Skills. It doesn't require a declarative agent or an SPFx project.
+Give people an interactive assessment in Microsoft 365 Copilot: **Who will use the agent, and where?** They get a starting recommendation, then ask Copilot to check it against company policy.
 
-The widget starts with **Who will use the agent, and where?** It gives a starting recommendation and a check to make before you build. **Check company policy in Copilot** hands the assessment back to the conversation, where Copilot can apply the policy skills. If the host doesn't support that button, **Show review prompt** gives you the same request to copy into chat.
+## Choose your version
 
-The assessment uses a smaller set of rules than Microsoft's [interactive wizard](https://microsoft.github.io/m365-copilot-studio-what-to-build-where/), based on the [platform guidance on Microsoft Learn](https://learn.microsoft.com/en-us/agents/agentic-choice/). External audiences, custom channels, and custom runtimes need a separate review. The result is a starting point, not an approval.
+| | [SPFx Copilot UX components](spfx-copilot-ux/) | [Azure-hosted MCP App](azure-mcp-app/) |
+|---|---|---|
+| UI | Native SPFx Copilot UX component, built with Fluent UI 2 | MCP App rendered inline in Copilot; also runs as a standalone web preview |
+| Hosting | SharePoint Online hosts the assets; no Azure resources | You host and operate the MCP server, for example on Azure Container Apps |
+| Delivery | Deploy an `.sppkg` to the tenant App Catalog; publish a plugin ZIP with a declarative agent and skills | Publish one Microsoft 365 plugin ZIP with the skills and a remote connector |
+| Pick it when | Your SharePoint team owns distribution and you want Copilot's native inline and fullscreen UX | Your team owns hosting, authentication, and releases, or needs an independent web preview |
 
-## Run locally
+Both use the same policy skills and give the same baseline for the same answers. The assessment uses a smaller set of rules than Microsoft's [interactive wizard](https://microsoft.github.io/m365-copilot-studio-what-to-build-where/), based on the [Microsoft Learn guidance](https://learn.microsoft.com/en-us/agents/agentic-choice/). The result is a starting point, not an approval.
 
-With Node.js 22 or later:
+## Add your own policies
+
+1. Replace the fictional example in the [policy register](skills/company-policy/references/policy-register.md) with approved rules. Include each rule's scope, ID, section, effective date, owner, and source.
+2. To add a separate area, create `skills/<your-policy-name>/SKILL.md` and put longer policies in `references/`. Set `name` to the folder name and `description` to when Copilot should use it. Both ZIP builders discover new skill folders automatically. Use `--skills-dir` to package a directory outside the clone if you don't want to check in internal policies.
+3. Bump the version in the chosen app manifest, keep the same app GUID, rebuild the ZIP, and publish the update. A policy-only change doesn't require rebuilding the UI or redeploying its host.
+
+Only package content that everyone assigned the plugin may access. Use permissioned links for more restricted sources. The widget passes fixed assessment choices and the public baseline back to Copilot. Copilot applies the policy skills there; neither UI host needs access to the policy files.
+
+To check your setup, add a fictional approved rule such as `TEST-07 §3`: a customer-facing agent needs a privacy review. Open the assessment, choose an external audience, and select **Check company policy in Copilot**. Copilot should cite `TEST-07 §3` separately from the public recommendation. With no approved rule, Copilot should report that it could not verify one. Remove the test rule before distributing your package.
+
+## Set up the SPFx version
+
+Use Node.js 22.14 or later in the Node 22 line. You need a tenant SharePoint App Catalog and a licensed user in a [supported Copilot client](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/copilot/overview-copilot-apps#availability). The `devPreview` app manifest used by the SPFx 1.24 plugin requires a publishing route that accepts it.
 
 ```shell
+cd spfx-copilot-ux
+npm ci
+npm test
+npm run build
+```
+
+1. Deploy and enable `sharepoint/solution/agent-platform-guide-spfx.sppkg` in the tenant App Catalog. Follow [Microsoft's deployment instructions](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/copilot/development-and-deployment) for catalog permissions and baseline agent sync.
+2. Set your publisher metadata and a new plugin GUID in [`copilot/manifest.json`](spfx-copilot-ux/copilot/manifest.json) before the first release. Use the same GUID for later versions. Package against your tenant's root SharePoint origin, not the App Catalog site URL:
+
+   ```shell
+   npm run package:plugin -- --sharepoint-origin https://contoso.sharepoint.com
+   ```
+
+3. Publish or sideload `dist/agent-platform-guide-spfx.zip` through your approved Microsoft 365 upload route. Use the skill-enabled ZIP for the policy review; the baseline agent package generated by SPFx isn't a substitute. Packaging uses the Microsoft 365 Agents Toolkit CLI (`atk`) to validate the ZIP. Add `--no-validate` only for local packaging without Toolkit. See [Microsoft's SPFx plugin packaging guide](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/copilot/package-copilot-ux-component-as-plugin).
+4. Open **Agent Platform Guide (SPFx)** in Copilot and ask, `Open the agent platform assessment.` Use **Open full screen** if you need more space.
+
+## Set up the Azure version
+
+Use Node.js 22 or later. Run the same UI locally before deploying:
+
+```shell
+cd azure-mcp-app
 npm ci
 npm test
 npm start
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080). The preview runs the same widget as Copilot. It doesn't load company skills; use **Show review prompt** to see what the widget sends back to the conversation. The MCP endpoint is `/mcp` and the container health endpoint is `/healthz`.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). The standalone preview doesn't load Copilot skills; **Show review prompt** lets you see what the widget sends back to the conversation.
 
-## Add your own policies
-
-1. For a small policy set, edit [`policy-register.md`](appPackage/skills/company-policy/references/policy-register.md). Replace the fictional example with approved rules. Include each rule's scope, ID, section, owner, effective date, and approved source.
-2. For a separate area, copy the [`company-policy`](appPackage/skills/company-policy/) folder to `appPackage/skills/<your-policy-name>/`. Change the `name` to match the folder and write a `description` that says when Copilot should use it. Point the new `SKILL.md` to its own files in `references/`. The package script picks up any new skill folder automatically.
-3. Bump `version` in [`appPackage/manifest.json`](appPackage/manifest.json), rebuild the ZIP with the same app ID, and publish the update. You don't need to redeploy Azure to change skills.
-
-Only package content that everyone assigned the plugin may access. Use approved, permissioned links for more restricted sources. The public widget and MCP server accept fixed assessment choices only. The MCP server doesn't load policy files. The policy review happens in Copilot, so company policy content stays out of the Azure build context and tool calls.
-
-For a smoke test, add a fictional **approved** rule to a test copy of the package (for example: `TEST-07 §3`: a customer-facing agent needs a privacy review), then check an external-audience assessment. Expect Copilot to identify `TEST-07 §3` under **Company requirements**, separately from the public recommendation. With the unmodified package, expect it to say that no approved policy is available. Remove the test rule before distributing the package.
-
-## Host the widget on Azure
-
-This example uses [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/quickstart-code-to-cloud) and the included Dockerfile. For a demo, the endpoint can be anonymous because it exposes only public guidance and predefined choices. Use this mode in a test deployment only. Before inviting production users, secure the MCP endpoint with [OAuth](https://learn.microsoft.com/en-us/plugins/configure-plugin-mcp-servers#use-oauth-authentication), enforce it at the server or gateway, and configure the corresponding vault reference in the app manifest. Changing the manifest alone doesn't secure the endpoint.
-
-Run from the repository root with the Azure CLI signed in to your intended subscription:
+From `azure-mcp-app`, use the included Dockerfile with [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/quickstart-code-to-cloud). Sign in to your intended Azure subscription before running:
 
 ```shell
 az containerapp up --name agent-platform-guide --resource-group rg-agent-platform-guide --location swedencentral --source . --ingress external --target-port 8080
 az containerapp show --name agent-platform-guide --resource-group rg-agent-platform-guide --query properties.configuration.ingress.fqdn -o tsv
 ```
 
-Visit `https://<fqdn>/` to check the widget and `https://<fqdn>/healthz` for the health check. Use `https://<fqdn>/mcp` for packaging. Normal Copilot calls are proxied by the host. If an approved host sends an `Origin` header, add the exact trusted origin to the server's `MCP_ALLOWED_ORIGINS` environment variable. Use a comma-separated list for multiple origins.
-
-## Package and try in Copilot
-
-Set the publisher name, privacy URL, and terms URL in [`appPackage/manifest.json`](appPackage/manifest.json) before tenant publication. Create a GUID once (for example, PowerShell `New-Guid`) and keep it for later updates:
+Check `https://<fqdn>/healthz`. Set your publisher metadata in [`appPackage/manifest.json`](azure-mcp-app/appPackage/manifest.json), create a GUID, and reuse it for later updates:
 
 ```shell
 npm run package:plugin -- --mcp-url https://<fqdn>/mcp --app-id <your-guid>
 ```
 
-The output is `dist/agent-platform-guide.zip`. It includes the manifest, icons, and skills. It doesn't include the server or build files. Validate the ZIP with [Microsoft's app package validator](https://dev.teams.microsoft.com/tools/store-validation). Upload it in the Microsoft 365 admin center under **Agents > Tools > Registry**, or use your tenant's approved test upload route. See [Publish or share your plugin](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/publish).
+Validate `dist/agent-platform-guide.zip` with Microsoft's [app package validator](https://dev.teams.microsoft.com/tools/store-validation). Upload it through your approved test route or in the Microsoft 365 admin center under **Agents > Tools > Registry**. In Copilot Chat, enable the plugin, select the `platform-assessment` skill if needed, and ask, `Open the agent platform assessment.`
 
-Use **web Copilot Cowork** for the first end-to-end test. Enable the plugin, then ask, `Open the agent platform assessment.` Complete it and select **Check company policy in Copilot**. Confirm that the reply separates Microsoft guidance from policy findings and doesn't open another widget. The same package can be assigned to supported Copilot experiences; verify skill invocation and widget rendering separately in Copilot Chat before announcing Chat support. See [Cowork's MCP Apps support](https://learn.microsoft.com/en-us/copilot/cowork/mcp-apps-support).
+The supplied Azure server and manifest use anonymous access for testing with public guidance and predefined choices. Before production, [configure OAuth](https://learn.microsoft.com/en-us/plugins/configure-plugin-mcp-servers#use-oauth-authentication), enforce it at the server or gateway, and configure the corresponding vault reference in the app manifest. Editing the manifest alone doesn't secure the endpoint.
+
+## Copilot Chat test
+
+The Azure plugin was tested in a Microsoft 365 Copilot tenant in Edge. The assessment opened, returned a recommendation, and sent a follow-up that reported no approved company policy could be verified.
+
+[Open assessment](docs/screenshots/azure-copilot-widget-open.png) · [See the recommendation](docs/screenshots/azure-copilot-recommendation.png) · [Review the policy handoff](docs/screenshots/azure-copilot-policy-review.png)
+
+![Azure-hosted assessment returning a Copilot Studio recommendation inside Microsoft 365 Copilot](docs/screenshots/azure-copilot-recommendation.png)
 
 ## Change the assessment
 
-Edit [`src/guidance.mjs`](src/guidance.mjs) to change questions and public recommendation rules. Both the widget and the MCP tool use this file. Keep internal policy decisions in your skills. After a widget change, update its `ui://` version in [`src/server.mjs`](src/server.mjs) so clients can fetch the new asset.
+Edit [`azure-mcp-app/src/guidance.mjs`](azure-mcp-app/src/guidance.mjs) and [`spfx-copilot-ux/src/model/guidance.ts`](spfx-copilot-ux/src/model/guidance.ts) together. The SPFx test checks that the public baseline and policy prompt stay identical for all supported answers.

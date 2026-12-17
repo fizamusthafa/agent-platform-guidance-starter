@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.0",
+  "id": "f380ebcd-5556-4229-bccb-9bed73f3c531",
+  "developer": {
+    "name": "Your organization",
+    "websiteUrl": "https://example.com",
+    "privacyUrl": "https://example.com/privacy",
+    "termsOfUseUrl": "https://example.com/terms"
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "name": { "short": "Agent Platform Guide (SPFx)", "full": "Agent Platform Guide for Copilot (SPFx)" },
+  "description": {
+    "short": "Choose an agent platform and review it against company policy.",
+    "full": "A guided assessment of Microsoft 365 Copilot and Copilot Studio options, rendered with an SPFx Copilot component, with a follow-up review using your organization's approved policy skills."
+  },
+  "accentColor": "#0F6CBD",
+  "copilotAgents": {
+    "declarativeAgents": [{ "id": "agentPlatformGuide", "file": "declarativeAgent.json" }]
+  },
+  "permissions": ["identity"],
+  "validDomains": []
+}

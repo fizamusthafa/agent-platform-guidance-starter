@@ -11,8 +11,9 @@ test('the plugin ZIP registers a new company policy skill and includes its refer
   const cwd = await mkdtemp(join(tmpdir(), 'platform-guide-test-'));
   t.after(() => rm(cwd, { force: true, recursive: true }));
   await cp(new URL('../appPackage/', import.meta.url), join(cwd, 'appPackage'), { recursive: true });
+  await cp(new URL('../../skills/', import.meta.url), join(cwd, 'skills'), { recursive: true });
 
-  const skill = join(cwd, 'appPackage', 'skills', 'data-policy');
+  const skill = join(cwd, 'skills', 'data-policy');
   await mkdir(join(skill, 'references'), { recursive: true });
   await writeFile(join(skill, 'SKILL.md'), '---\nname: data-policy\ndescription: Check approved data policy\n---\n\nRead [policy](references/policy.md).');
   await writeFile(join(skill, 'references', 'policy.md'), 'TEST-42: check data residency.');
@@ -20,7 +21,7 @@ test('the plugin ZIP registers a new company policy skill and includes its refer
   const id = 'aeb265d0-f4d5-4db4-bcb1-ca59e1beec55';
   execFileSync(process.execPath, [
     fileURLToPath(new URL('../scripts/package-plugin.mjs', import.meta.url)),
-    '--mcp-url', endpoint, '--app-id', id,
+    '--mcp-url', endpoint, '--app-id', id, '--skills-dir', join(cwd, 'skills'),
   ], { cwd });
   const entries = unzipSync(await readFile(join(cwd, 'dist', 'agent-platform-guide.zip')));
   const manifest = JSON.parse(Buffer.from(entries['manifest.json']).toString());
