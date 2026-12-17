@@ -1,0 +1,32 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.0",
+  "id": "00000000-0000-4000-8000-000000000000",
+  "developer": {
+    "name": "Your organization",
+    "websiteUrl": "https://example.com",
+    "privacyUrl": "https://example.com/privacy",
+    "termsOfUseUrl": "https://example.com/terms"
+  },
+  "name": { "short": "Agent Platform Guide", "full": "Agent Platform Guide for Copilot" },
+  "description": {
+    "short": "Choose an agent platform and review it against company policy.",
+    "full": "A guided assessment of Microsoft 365 Copilot and Copilot Studio options, with a follow-up review using your organization's approved policy skills."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#0F6CBD",
+  "agentSkills": [],
+  "agentConnectors": [{
+    "id": "agent-platform-guide",
+    "displayName": "Agent Platform Guide",
+    "description": "Opens a guided assessment and returns an initial platform recommendation.",
+    "toolSource": {
+      "remoteMcpServer": {
+        "mcpServerUrl": "https://example.com/mcp",
+        "authorization": { "type": "None" }
+      }
+    }
+  }],
+  "validDomains": []
+}
